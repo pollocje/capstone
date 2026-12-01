@@ -199,6 +199,11 @@ public class PlayerGrabController : MonoBehaviour
 
     void TryInteract()
     {
+        // The truck and item dispensers read E themselves. When one is in range it gets the
+        // press (same priority InteractPrompt shows), otherwise a single E would e.g. get into
+        // the truck AND put the map down on the road.
+        if (OtherInteractionInRange()) return;
+
         Ray ray = new Ray(cameraTransform.position, cameraTransform.forward);
         int count = Physics.RaycastNonAlloc(ray, _hits, interactRange, grabMask, QueryTriggerInteraction.Ignore);
 
@@ -308,6 +313,16 @@ public class PlayerGrabController : MonoBehaviour
         // NETWORK: apply on whichever machine owns the Rigidbody at the time (holder or server).
         float impulse = Mathf.Lerp(minThrowImpulse, maxThrowImpulse, charge);
         rb.AddForce(cameraTransform.forward * impulse, ForceMode.Impulse);
+    }
+
+    /// <summary>True when a truck seat or item dispenser in range will take this E press.</summary>
+    bool OtherInteractionInRange()
+    {
+        foreach (var vehicle in VehicleEnterExit.Active)
+            if (vehicle != null && vehicle.TryGetSeatPrompt(transform.position, out _)) return true;
+        foreach (var dispenser in ItemDispenser.Active)
+            if (dispenser != null && dispenser.PlayerInRange) return true;
+        return false;
     }
 
     /// <summary>Picks up the closest ItemPickup within pickupRadius of the player, if any.</summary>

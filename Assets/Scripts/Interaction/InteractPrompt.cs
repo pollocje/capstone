@@ -18,12 +18,14 @@ public class InteractPrompt : MonoBehaviour
     private PlayerGrabController _grab;
     private MapItem _map;
     private PlayerInput _playerInput;
+    private Hotbar _hotbar;
     private TextMeshProUGUI _text;
 
     void Awake()
     {
         _grab = GetComponent<PlayerGrabController>();
         _map = transform.root.GetComponentInChildren<MapItem>(true);
+        _hotbar = transform.root.GetComponentInChildren<Hotbar>(true);
         _playerInput = GetComponentInParent<PlayerInput>();
         if (_playerInput == null) _playerInput = transform.root.GetComponentInChildren<PlayerInput>(true);
 
@@ -78,7 +80,7 @@ public class InteractPrompt : MonoBehaviour
         // Same priority as PlayerGrabController.TryInteract: aimed pickup, then putting the map down.
         ItemPickup aimed = _grab != null ? _grab.FindAimedPickup() : null;
         if (aimed != null && aimed.Item != null && aimed.IsArmed)
-            return $"Press <b>E</b> to pick up {aimed.Item.itemName}";
+            return PickupPrompt(aimed);
 
         if (_map != null && _map.IsEquipped)
         {
@@ -88,9 +90,17 @@ public class InteractPrompt : MonoBehaviour
 
         ItemPickup pickup = _grab != null ? _grab.FindPickupTarget() : null;
         if (pickup != null && pickup.Item != null && pickup.IsArmed)
-            return $"Press <b>E</b> to pick up {pickup.Item.itemName}";
+            return PickupPrompt(pickup);
 
         return "";
+    }
+
+    // ItemPickup.TryPickup silently does nothing with a full hotbar, so say why instead of "Press E".
+    string PickupPrompt(ItemPickup pickup)
+    {
+        if (_hotbar != null && !_hotbar.HasFreeSlot())
+            return $"Hotbar full - press <b>G</b> to drop something first";
+        return $"Press <b>E</b> to pick up {pickup.Item.itemName}";
     }
 
     string DispenserPrompt()

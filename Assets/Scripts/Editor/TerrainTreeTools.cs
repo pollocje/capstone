@@ -368,7 +368,7 @@ public static class TerrainTreeTools
         return sb.ToString();
     }
 
-    static readonly string[] NoColliderWords = { "water", "waterfall", "grass", "poppy", "flower" };
+    static readonly string[] NoColliderWords = { "water", "waterfall", "grass", "poppy", "flower", "corn" }; // corn: the field is drive-through (CornFieldTools)
 
     // Gives every solid-looking object without a collider one fitted to its shape:
     // stumps/trees get a trunk capsule, awnings a mesh collider (walkable underneath), everything else a box.
